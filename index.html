@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenPool — Design System &amp; Protótipo | Dribo Design</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --op-ink:#12161c;
+    --op-ink-2:#1b212a;
+    --op-paper:#f5f4f0;
+    --op-paper-2:#eae8e2;
+    --op-primary:#123a5e;
+    --op-primary-2:#0a2540;
+    --op-aqua:#49c9c1;
+    --op-aqua-dim:#2c8b85;
+    --op-success:#2f9e6e;
+    --op-warning:#d9a441;
+    --op-danger:#d1614f;
+    --op-neutral:#7c8794;
+  }
+  *{box-sizing:border-box;}
+  html,body{background:var(--op-ink);}
+  body{font-family:'Inter',sans-serif;color:var(--op-paper);}
+  .font-display{font-family:'Manrope',sans-serif;}
+  .font-mono{font-family:'IBM Plex Mono',monospace;}
+  ::selection{background:var(--op-aqua);color:var(--op-ink);}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#2a323d;border-radius:8px;}
+
+  .silhouette-bg{
+    background-image: radial-gradient(circle at 20% 15%, rgba(73,201,193,0.06), transparent 40%),
+                       radial-gradient(circle at 85% 75%, rgba(18,58,94,0.5), transparent 45%);
+  }
+  .card-surface{background:var(--op-ink-2); border:1px solid rgba(255,255,255,0.06);}
+  .swatch{transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+  .swatch:hover{transform:translateY(-3px);}
+
+  .nav-item{transition:all .25s cubic-bezier(.2,.8,.2,1);}
+  .nav-item[data-active="true"]{background:rgba(73,201,193,0.1); color:#eafffc; border-left:2px solid var(--op-aqua);}
+  .nav-item:not([data-active="true"]):hover{background:rgba(255,255,255,0.04);}
+
+  .code-block{background:#0c0f13;border:1px solid rgba(255,255,255,0.07);}
+  .copy-btn{transition:all .25s cubic-bezier(.2,.8,.2,1);}
+  .copy-btn:active{transform:scale(.94);}
+
+  /* --- Phone shell --- */
+  .phone-shell{
+    width:375px; height:780px; border-radius:52px;
+    background:linear-gradient(160deg,#1c222b,#0c0f13);
+    padding:14px; box-shadow: 0 40px 90px -20px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(255,255,255,0.04);
+    position:relative;
+  }
+  .phone-notch{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:26px; background:#0c0f13; border-radius:0 0 18px 18px; z-index:30;
+  }
+  .phone-screen{
+    width:100%; height:100%; border-radius:38px; overflow:hidden; position:relative;
+    background:var(--op-paper); color:var(--op-ink);
+  }
+  .phone-home-indicator{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:120px; height:4px; border-radius:4px; background:rgba(255,255,255,0.5); z-index:30;
+  }
+  .status-bar{height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:13px; font-weight:600;}
+  .screen-scroll{height:calc(100% - 44px - 74px); overflow-y:auto; -ms-overflow-style:none; scrollbar-width:none;}
+  .screen-scroll::-webkit-scrollbar{display:none;}
+  .screen-scroll-full{height:calc(100% - 44px); overflow-y:auto; scrollbar-width:none;}
+  .screen-scroll-full::-webkit-scrollbar{display:none;}
+  .bottom-nav{height:74px; display:flex; align-items:flex-start; justify-content:space-around; padding-top:10px; background:#fff; border-top:1px solid #ece9e2;}
+  .bnav-item{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10.5px; font-weight:600; color:#9aa3ad; cursor:pointer; transition:color .2s;}
+  .bnav-item[data-active="true"]{color:var(--op-primary);}
+
+  .screen-fade{animation:screenFade .32s cubic-bezier(.2,.8,.2,1);}
+  @keyframes screenFade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .btn-primary{background:var(--op-primary); color:#fff; transition:all .3s cubic-bezier(.2,.8,.2,1);}
+  .btn-primary:hover{background:var(--op-primary-2); transform:translateY(-1px);}
+  .btn-primary:active{transform:translateY(0px) scale(.98);}
+  .btn-ghost-blue{color:var(--op-primary); transition:all .3s cubic-bezier(.2,.8,.2,1);}
+  .op-input{border:1px solid #dcd9d1; transition:border-color .25s, box-shadow .25s;}
+  .op-input:focus-within{border-color:var(--op-primary); box-shadow:0 0 0 3px rgba(18,58,94,0.12);}
+
+  .status-chip{font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; display:inline-flex; align-items:center; gap:4px;}
+  .silhouette-guide{stroke:rgba(255,255,255,0.85); stroke-width:2.5; fill:none; stroke-dasharray:6 5;}
+
+  .tab-underline{position:relative;}
+  .tab-underline::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--op-primary);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+  .tab-underline[data-active="true"]::after{transform:scaleX(1);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body class="silhouette-bg min-h-screen">
+
+<div class="flex min-h-screen">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="w-[264px] shrink-0 border-r border-white/5 bg-[#0e1217] flex flex-col justify-between fixed h-screen z-40">
+    <div>
+      <div class="px-6 pt-8 pb-6 border-b border-white/5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--op-primary)">
+            <i data-lucide="waves" class="w-4 h-4 text-[#49c9c1]"></i>
+          </div>
+          <div>
+            <p class="font-display font-800 text-[15px] leading-none tracking-tight">OpenPool</p>
+            <p class="text-[11px] text-white/40 mt-1">by Dribo Design</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="px-3 pt-5 space-y-1">
+        <button onclick="switchView('system')" id="nav-system" class="nav-item w-full text-left px-4 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-3" data-active="true">
+          <i data-lucide="palette" class="w-4 h-4"></i> Design System
+        </button>
+        <button onclick="switchView('proto')" id="nav-proto" class="nav-item w-full text-left px-4 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-3" data-active="false">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Protótipo Mobile
+        </button>
+      </nav>
+
+      <div class="px-6 pt-8">
+        <p class="text-[10.5px] uppercase tracking-wider text-white/30 font-semibold mb-3">Neste projeto</p>
+        <ul class="space-y-2.5 text-[12.5px] text-white/50 leading-relaxed">
+          <li class="flex gap-2"><i data-lucide="stethoscope" class="w-3.5 h-3.5 mt-0.5 text-[#49c9c1]"></i> Healthtech · exame remoto</li>
+          <li class="flex gap-2"><i data-lucide="scan-face" class="w-3.5 h-3.5 mt-0.5 text-[#49c9c1]"></i> Captura guiada com IA</li>
+          <li class="flex gap-2"><i data-lucide="users" class="w-3.5 h-3.5 mt-0.5 text-[#49c9c1]"></i> Contas com dependentes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="px-6 pb-7">
+      <a href="https://dribo.framer.website/en/work/open-pool" target="_blank" class="flex items-center justify-between text-[12px] text-white/40 hover:text-white/70 transition-colors border-t border-white/5 pt-5">
+        Case completo no portfólio
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 ml-[264px]">
+
+    <!-- ================= DESIGN SYSTEM VIEW ================= -->
+    <section id="view-system" class="px-14 py-14 max-w-[1180px]">
+
+      <div class="mb-16 max-w-[720px]">
+        <p class="text-[12px] font-semibold tracking-widest uppercase text-[#49c9c1] mb-4">Healthtech · UX Research · Design System</p>
+        <h1 class="font-display font-800 text-[42px] leading-[1.08] tracking-tight mb-5">Um sistema construído em volta de um problema real: como confiar numa foto que você mesmo tirou.</h1>
+        <p class="text-white/55 text-[15px] leading-relaxed">O OpenPool digitaliza o exame dermatológico exigido para uso de piscinas em clubes e academias. Em vez de filas e agendamentos presenciais, a pessoa fotografa o próprio corpo seguindo silhuetas-guia, uma camada de IA audita o enquadramento antes de qualquer médico ver a imagem, e o laudo assinado sai em minutos — pago apenas se aprovado. Este painel documenta os tokens visuais e os componentes reais extraídos do produto.</p>
+      </div>
+
+      <!-- COLORS -->
+      <div class="mb-20">
+        <h2 class="font-display font-700 text-[13px] uppercase tracking-widest text-white/40 mb-6">01 · Paleta de cores</h2>
+        <div class="grid grid-cols-6 gap-3.5" id="color-grid"></div>
+      </div>
+
+      <!-- TYPE -->
+      <div class="mb-20">
+        <h2 class="font-display font-700 text-[13px] uppercase tracking-widest text-white/40 mb-6">02 · Escala tipográfica</h2>
+        <div class="card-surface rounded-2xl p-9 space-y-7">
+          <div class="flex items-baseline justify-between border-b border-white/5 pb-6">
+            <p class="font-display font-800 text-[40px] leading-none tracking-tight">Pronto pra piscina em minutos.</p>
+            <span class="font-mono text-[11px] text-white/35 shrink-0 ml-6">Manrope 800 · 40/44 · Display</span>
+          </div>
+          <div class="flex items-baseline justify-between border-b border-white/5 pb-6">
+            <p class="font-display font-700 text-[24px] tracking-tight">Complete seu cadastro</p>
+            <span class="font-mono text-[11px] text-white/35 shrink-0 ml-6">Manrope 700 · 24/30 · Título</span>
+          </div>
+          <div class="flex items-baseline justify-between border-b border-white/5 pb-6">
+            <p class="text-[15px] text-white/75 max-w-md">Realize seu exame dermatológico agora mesmo e receba seu laudo assinado por um médico.</p>
+            <span class="font-mono text-[11px] text-white/35 shrink-0 ml-6">Inter 400 · 15/22 · Corpo</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <p class="font-mono text-[12px] text-white/60">Laudo ID: #102345 · CRM: 165498495213</p>
+            <span class="font-mono text-[11px] text-white/35 shrink-0 ml-6">IBM Plex Mono 400 · 12/16 · Dados</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPACING -->
+      <div class="mb-20">
+        <h2 class="font-display font-700 text-[13px] uppercase tracking-widest text-white/40 mb-6">03 · Espaçamento</h2>
+        <div class="card-surface rounded-2xl p-9 flex items-end gap-6">
+          <div id="spacing-grid" class="flex items-end gap-6"></div>
+        </div>
+      </div>
+
+      <!-- COMPONENTS -->
+      <div class="mb-8">
+        <h2 class="font-display font-700 text-[13px] uppercase tracking-widest text-white/40 mb-6">04 · Componentes</h2>
+        <div class="space-y-6" id="components-container"></div>
+      </div>
+
+    </section>
+
+    <!-- ================= PROTOTYPE VIEW ================= -->
+    <section id="view-proto" class="hidden px-14 py-14">
+      <div class="mb-10 max-w-[640px]">
+        <p class="text-[12px] font-semibold tracking-widest uppercase text-[#49c9c1] mb-3">Protótipo navegável</p>
+        <h1 class="font-display font-800 text-[30px] tracking-tight mb-3">Toque no aparelho para navegar pelo fluxo completo.</h1>
+        <p class="text-white/50 text-[14px] leading-relaxed">Cadastro → seleção de perfil → captura guiada → análise por IA e médico → pagamento via Pix → laudo assinado. Os atalhos abaixo levam direto aos estados de exceção mapeados no fluxo.</p>
+      </div>
+
+      <div class="flex gap-2.5 flex-wrap mb-10">
+        <button onclick="goTo('onboarding1')" class="px-3.5 py-2 rounded-full text-[12px] font-medium bg-white/5 hover:bg-white/10 transition-colors border border-white/10">↺ Reiniciar fluxo</button>
+        <button onclick="goTo('errCapture')" class="px-3.5 py-2 rounded-full text-[12px] font-medium bg-[#d1614f]/15 text-[#f3a99a] hover:bg-[#d1614f]/25 transition-colors border border-[#d1614f]/20">Foto rejeitada pela IA</button>
+        <button onclick="goTo('errInconclusive')" class="px-3.5 py-2 rounded-full text-[12px] font-medium bg-[#d9a441]/15 text-[#f1c987] hover:bg-[#d9a441]/25 transition-colors border border-[#d9a441]/20">Análise inconclusiva</button>
+        <button onclick="goTo('errPix')" class="px-3.5 py-2 rounded-full text-[12px] font-medium bg-[#d9a441]/15 text-[#f1c987] hover:bg-[#d9a441]/25 transition-colors border border-[#d9a441]/20">Pix expirado</button>
+        <button onclick="goTo('home')" class="px-3.5 py-2 rounded-full text-[12px] font-medium bg-white/5 hover:bg-white/10 transition-colors border border-white/10">Ir para Home</button>
+      </div>
+
+      <div class="flex justify-center">
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-screen" id="phone-screen"></div>
+          <div class="phone-home-indicator"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+lucide.createIcons();
+
+/* ---------------- view switching ---------------- */
+function switchView(view){
+  document.getElementById('view-system').classList.toggle('hidden', view!=='system');
+  document.getElementById('view-proto').classList.toggle('hidden', view!=='proto');
+  document.getElementById('nav-system').dataset.active = (view==='system');
+  document.getElementById('nav-proto').dataset.active = (view==='proto');
+}
+
+/* ---------------- colors ---------------- */
+const colors = [
+  {name:'Primary / Deep Pool', v:'--op-primary', hex:'#123A5E'},
+  {name:'Primary Dark', v:'--op-primary-2', hex:'#0A2540'},
+  {name:'Aqua Accent', v:'--op-aqua', hex:'#49C9C1'},
+  {name:'Ink (quase preto)', v:'--op-ink', hex:'#12161C'},
+  {name:'Paper (quase branco)', v:'--op-paper', hex:'#F5F4F0'},
+  {name:'Success', v:'--op-success', hex:'#2F9E6E'},
+  {name:'Warning', v:'--op-warning', hex:'#D9A441'},
+  {name:'Danger', v:'--op-danger', hex:'#D1614F'},
+  {name:'Neutral', v:'--op-neutral', hex:'#7C8794'},
+  {name:'Paper Dim', v:'--op-paper-2', hex:'#EAE8E2'},
+  {name:'Surface Escura', v:'--op-ink-2', hex:'#1B212A'},
+  {name:'Aqua Dim', v:'--op-aqua-dim', hex:'#2C8B85'},
+];
+const colorGrid = document.getElementById('color-grid');
+colors.forEach(c=>{
+  const el = document.createElement('button');
+  el.className = 'swatch card-surface rounded-xl overflow-hidden text-left group';
+  el.onclick = ()=>copyText(c.hex, el);
+  el.innerHTML = `
+    <div class="h-20" style="background:${c.hex}"></div>
+    <div class="px-3.5 py-3">
+      <p class="text-[12px] font-medium">${c.name}</p>
+      <p class="font-mono text-[11px] text-white/40 group-hover:text-[#49c9c1] transition-colors">${c.hex}</p>
+    </div>`;
+  colorGrid.appendChild(el);
+});
+
+/* ---------------- spacing tokens ---------------- */
+const spaces = [4,8,12,16,24,32,48,64];
+const spacingGrid = document.getElementById('spacing-grid');
+spaces.forEach(s=>{
+  const el = document.createElement('div');
+  el.className = 'flex flex-col items-center gap-2';
+  el.innerHTML = `<div style="width:${s}px;height:${s}px;background:var(--op-aqua);border-radius:4px;"></div><span class="font-mono text-[10.5px] text-white/40">${s}</span>`;
+  spacingGrid.appendChild(el);
+});
+
+/* ---------------- copy helper ---------------- */
+function copyText(text, triggerEl){
+  navigator.clipboard.writeText(text).then(()=>{
+    if(!triggerEl) return;
+    const original = triggerEl.dataset.label;
+    triggerEl.classList.add('!bg-[#49c9c1]/20');
+    setTimeout(()=>triggerEl.classList.remove('!bg-[#49c9c1]/20'), 500);
+  });
+}
+function copyBlock(id, btn){
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>{
+    const label = btn.querySelector('span');
+    const prev = label.textContent;
+    label.textContent = 'Copiado!';
+    btn.querySelector('i').setAttribute('data-lucide','check');
+    lucide.createIcons();
+    setTimeout(()=>{ label.textContent = prev; btn.querySelector('i').setAttribute('data-lucide','copy'); lucide.createIcons(); }, 1400);
+  });
+}
+
+/* ---------------- component blocks ---------------- */
+function componentBlock({title, desc, previewHtml, codeId, code}){
+  return `
+  <div class="card-surface rounded-2xl overflow-hidden">
+    <div class="px-7 pt-6 pb-5 border-b border-white/5 flex items-start justify-between gap-6">
+      <div>
+        <h3 class="font-display font-700 text-[15px] mb-1">${title}</h3>
+        <p class="text-white/45 text-[12.5px]">${desc}</p>
+      </div>
+      <button onclick="toggleCode('${codeId}')" id="toggle-${codeId}" class="shrink-0 text-[11.5px] font-medium text-white/50 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+        <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Código
+      </button>
+    </div>
+    <div class="px-7 py-9 flex flex-wrap items-center gap-5" style="background:radial-gradient(circle at 30% 20%, rgba(73,201,193,0.05), transparent 60%);">
+      ${previewHtml}
+    </div>
+    <div id="code-${codeId}" class="hidden">
+      <div class="code-block px-6 py-5 relative">
+        <button onclick="copyBlock('${codeId}', this)" class="copy-btn absolute top-4 right-4 flex items-center gap-1.5 text-[11px] font-medium text-white/50 hover:text-white bg-white/5 hover:bg-white/10 px-2.5 py-1.5 rounded-md">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copiar código</span>
+        </button>
+        <pre id="${codeId}" class="font-mono text-[12px] text-[#8fd4cf] leading-relaxed overflow-x-auto whitespace-pre-wrap pr-24">${code}</pre>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleCode(id){
+  const block = document.getElementById('code-'+id);
+  const btn = document.getElementById('toggle-'+id);
+  block.classList.toggle('hidden');
+  btn.classList.toggle('!text-[#49c9c1]');
+}
+
+const components = [
+  {
+    title:'Botões',
+    desc:'Hierarquia primária, secundária e ghost, com estado de carregamento.',
+    codeId:'btn',
+    previewHtml:`
+      <button class="btn-primary px-5 py-3 rounded-xl text-[13.5px] font-semibold">Entrar</button>
+      <button class="px-5 py-3 rounded-xl text-[13.5px] font-semibold border" style="border-color:var(--op-primary); color:var(--op-primary)">Cadastrar-se</button>
+      <button class="btn-ghost-blue px-5 py-3 rounded-xl text-[13.5px] font-semibold">Pular</button>
+      <button disabled class="px-5 py-3 rounded-xl text-[13.5px] font-semibold text-white/70 flex items-center gap-2 cursor-not-allowed" style="background:#2a3f52;">
+        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Processando</button>
+    `,
+    code:`&lt;button class="bg-[#123A5E] hover:bg-[#0A2540] text-white px-5 py-3 rounded-xl
+  text-[13.5px] font-semibold transition-colors duration-300"&gt;
+  Entrar
+&lt;/button&gt;
+
+&lt;button class="border border-[#123A5E] text-[#123A5E] px-5 py-3 rounded-xl
+  text-[13.5px] font-semibold"&gt;
+  Cadastrar-se
+&lt;/button&gt;`
+  },
+  {
+    title:'Campos de entrada',
+    desc:'Input de texto, senha com toggle de visibilidade e código OTP de 4 dígitos.',
+    codeId:'input',
+    previewHtml:`
+      <div class="op-input rounded-xl px-4 py-3 w-64">
+        <label class="text-[10.5px] text-black/40 font-medium">Email</label>
+        <p class="text-[13.5px] text-black/70">olivia.rizzo@gmail.com</p>
+      </div>
+      <div class="op-input rounded-xl px-4 py-3 w-52 flex items-center justify-between">
+        <div><label class="text-[10.5px] text-black/40 font-medium">Senha</label><p class="text-[13.5px] text-black/70">••••••••</p></div>
+        <i data-lucide="eye" class="w-4 h-4 text-black/35"></i>
+      </div>
+      <div class="flex gap-2">
+        ${[0,0,0,0].map(()=>'<div class="w-11 h-12 rounded-lg border border-black/10 flex items-center justify-center text-[15px] font-semibold text-black/70" style="background:#f5f4f0">0</div>').join('')}
+      </div>
+    `,
+    code:`&lt;div class="border border-[#dcd9d1] focus-within:border-[#123A5E]
+  focus-within:shadow-[0_0_0_3px_rgba(18,58,94,0.12)] rounded-xl px-4 py-3"&gt;
+  &lt;label class="text-[10.5px] text-black/40 font-medium"&gt;Email&lt;/label&gt;
+  &lt;input class="text-[13.5px] text-black/70 w-full outline-none bg-transparent" /&gt;
+&lt;/div&gt;`
+  },
+  {
+    title:'Status chips',
+    desc:'Estado de laudo — reaproveitado em cards, listas e notificações.',
+    codeId:'chips',
+    previewHtml:`
+      <span class="status-chip" style="background:#e5f5ee;color:#1f7a52"><i data-lucide="check-circle-2" class="w-3 h-3"></i>Apto</span>
+      <span class="status-chip" style="background:#fbf1de;color:#a3781f"><i data-lucide="clock" class="w-3 h-3"></i>Pendente</span>
+      <span class="status-chip" style="background:#eee;color:#6b7280"><i data-lucide="calendar-x" class="w-3 h-3"></i>Expirado</span>
+      <span class="status-chip" style="background:#fbe9e6;color:#a8402c"><i data-lucide="help-circle" class="w-3 h-3"></i>Inconclusivo</span>
+    `,
+    code:`&lt;span class="text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex
+  items-center gap-1 bg-[#e5f5ee] text-[#1f7a52]"&gt;
+  &lt;svg class="w-3 h-3"&gt;...&lt;/svg&gt; Apto
+&lt;/span&gt;`
+  },
+  {
+    title:'Card de laudo',
+    desc:'Item de lista usado em Home e em Meus Laudos, com titular/dependente.',
+    codeId:'card',
+    previewHtml:`
+      <div class="bg-white rounded-2xl p-4 w-72 flex items-center justify-between shadow-sm border border-black/5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-[#123A5E]/10 flex items-center justify-center text-[#123A5E] font-semibold text-[13px]">OR</div>
+          <div>
+            <p class="text-[13.5px] font-semibold text-black/80">Olivia Rizzo</p>
+            <p class="text-[11px] text-black/40">Val. até 10/05/2026</p>
+          </div>
+        </div>
+        <span class="status-chip" style="background:#e5f5ee;color:#1f7a52">Apto</span>
+      </div>
+    `,
+    code:`&lt;div class="bg-white rounded-2xl p-4 flex items-center justify-between
+  shadow-sm border border-black/5"&gt;
+  &lt;div class="flex items-center gap-3"&gt;
+    &lt;div class="w-10 h-10 rounded-full bg-[#123A5E]/10 ..."&gt;OR&lt;/div&gt;
+    &lt;div&gt;
+      &lt;p class="text-[13.5px] font-semibold"&gt;Olivia Rizzo&lt;/p&gt;
+      &lt;p class="text-[11px] text-black/40"&gt;Val. até 10/05/2026&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;span class="status-chip apto"&gt;Apto&lt;/span&gt;
+&lt;/div&gt;`
+  },
+  {
+    title:'Stepper de captura',
+    desc:'Progresso de 10 etapas guiadas por silhueta durante a fotografia do exame.',
+    codeId:'stepper',
+    previewHtml:`
+      <div class="w-72">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-black/50 mb-2">
+          <span>Etapa 3 de 10 · Lateral direita</span><span>30%</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-black/10 overflow-hidden">
+          <div class="h-full rounded-full" style="width:30%;background:var(--op-primary)"></div>
+        </div>
+      </div>
+    `,
+    code:`&lt;div class="h-1.5 rounded-full bg-black/10 overflow-hidden"&gt;
+  &lt;div class="h-full rounded-full bg-[#123A5E] transition-all duration-500"
+    style="width:30%"&gt;&lt;/div&gt;
+&lt;/div&gt;`
+  },
+  {
+    title:'Navegação inferior',
+    desc:'Tab bar fixa do app nativo — 4 destinos principais.',
+    codeId:'bnav',
+    previewHtml:`
+      <div class="bg-white rounded-2xl px-8 py-3.5 flex gap-8 shadow-sm border border-black/5">
+        <div class="flex flex-col items-center gap-1 text-[#123A5E]"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Home</span></div>
+        <div class="flex flex-col items-center gap-1 text-black/35"><i data-lucide="file-text" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Laudos</span></div>
+        <div class="flex flex-col items-center gap-1 text-black/35"><i data-lucide="life-buoy" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Ajuda</span></div>
+        <div class="flex flex-col items-center gap-1 text-black/35"><i data-lucide="user" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Perfil</span></div>
+      </div>
+    `,
+    code:`&lt;nav class="flex justify-around bg-white border-t border-black/5 py-3"&gt;
+  &lt;button class="flex flex-col items-center gap-1 text-[#123A5E]"&gt;
+    &lt;svg class="w-4 h-4"&gt;...&lt;/svg&gt;&lt;span class="text-[10px] font-semibold"&gt;Home&lt;/span&gt;
+  &lt;/button&gt;
+  ...
+&lt;/nav&gt;`
+  },
+];
+
+document.getElementById('components-container').innerHTML = components.map(componentBlock).join('');
+lucide.createIcons();
+
+/* ================= PROTOTYPE SCREENS ================= */
+
+function statusBar(dark){
+  return `<div class="status-bar ${dark?'text-white':'text-black'}">
+    <span>9:41</span>
+    <div class="flex items-center gap-1.5">
+      <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+      <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+      <i data-lucide="battery-full" class="w-4 h-4"></i>
+    </div>
+  </div>`;
+}
+
+function bottomNav(active){
+  const items = [
+    {id:'home', icon:'home', label:'Home'},
+    {id:'laudos', icon:'file-text', label:'Laudos'},
+    {id:'ajuda', icon:'life-buoy', label:'Ajuda'},
+    {id:'perfil', icon:'user', label:'Perfil'},
+  ];
+  return `<div class="bottom-nav">
+    ${items.map(it=>`
+      <div class="bnav-item" data-active="${it.id===active}" onclick="goTo('${it.id}')">
+        <i data-lucide="${it.icon}" class="w-[19px] h-[19px]"></i>
+        <span>${it.label}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function headerBar(title, back){
+  return `<div class="flex items-center gap-3 px-5 pt-2 pb-4">
+    ${back?`<button onclick="goTo('${back}')" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/5"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>`:''}
+    <p class="font-display font-700 text-[16px]">${title}</p>
+  </div>`;
+}
+
+const onboardingSlides = {
+  onboarding1:{title:'Pronto pra piscina em minutos.', body:'Rápido, seguro e sem sair de casa. Realize seu exame dermatológico agora mesmo e receba seu laudo assinado por um médico.', next:'onboarding2', icon:'waves'},
+  onboarding2:{title:'Mais rápido e confiável', body:'Tecnologia de ponta para checar a qualidade das suas fotos e médicos reais para garantir um laudo confiável em minutos.', next:'onboarding3', icon:'shield-check'},
+  onboarding3:{title:'Risco zero: pague só se aprovado', body:'Você realiza todo o exame gratuitamente. Pague apenas R$ 30,00, e somente se o seu laudo for aprovado.', next:'login', icon:'wallet'},
+};
+
+function screenOnboarding(id){
+  const s = onboardingSlides[id];
+  const order = ['onboarding1','onboarding2','onboarding3'];
+  const idx = order.indexOf(id);
+  return `
+  <div class="h-full flex flex-col text-white" style="background:linear-gradient(160deg,#123A5E,#0a2036)">
+    ${statusBar(true)}
+    <div class="flex-1 flex flex-col items-center justify-center px-9 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mb-8">
+        <i data-lucide="${s.icon}" class="w-7 h-7 text-[#49c9c1]"></i>
+      </div>
+      <h1 class="font-display font-800 text-[26px] leading-tight mb-4">${s.title}</h1>
+      <p class="text-white/60 text-[13.5px] leading-relaxed">${s.body}</p>
+      <div class="flex gap-1.5 mt-9">
+        ${order.map(o=>`<div class="h-1.5 rounded-full transition-all" style="width:${o===id?'22px':'6px'};background:${o===id?'#49c9c1':'rgba(255,255,255,0.25)'}"></div>`).join('')}
+      </div>
+    </div>
+    <div class="px-7 pb-10 flex items-center justify-between">
+      <button onclick="goTo('login')" class="text-white/45 text-[13.5px] font-medium">Pular</button>
+      <button onclick="goTo('${s.next}')" class="btn-primary px-6 py-3 rounded-xl text-[13.5px] font-semibold flex items-center gap-2">
+        ${idx===2?'Começar':'Próximo'} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>`;
+}
+
+function screenLogin(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    <div class="flex-1 flex flex-col justify-center px-7 -mt-6">
+      <p class="font-display font-800 text-[24px] mb-1.5">Bem-vindo(a)</p>
+      <p class="text-black/45 text-[13px] mb-8">Entre com seus dados de login</p>
+      <div class="space-y-3.5">
+        <div class="op-input rounded-xl px-4 py-3"><label class="text-[10.5px] text-black/40 font-medium">Email</label><p class="text-[13.5px] text-black/35">Digite seu e-mail</p></div>
+        <div class="op-input rounded-xl px-4 py-3 flex items-center justify-between"><div><label class="text-[10.5px] text-black/40 font-medium">Senha</label><p class="text-[13.5px] text-black/35">••••••••</p></div><i data-lucide="eye-off" class="w-4 h-4 text-black/30"></i></div>
+      </div>
+      <div class="flex items-center justify-between mt-3 mb-7 text-[12px]">
+        <label class="flex items-center gap-1.5 text-black/45"><input type="checkbox" class="rounded"> Lembrar</label>
+        <button onclick="goTo('recovery')" class="font-medium" style="color:var(--op-primary)">Esqueci a senha</button>
+      </div>
+      <button onclick="goTo('home')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold mb-3">Entrar</button>
+      <button class="w-full py-3.5 rounded-xl text-[14px] font-semibold border border-black/10 flex items-center justify-center gap-2">
+        <i data-lucide="chrome" class="w-4 h-4"></i> Entrar com Google</button>
+      <p class="text-center text-[12.5px] text-black/45 mt-6">Ainda não tem uma conta? <button onclick="goTo('signup')" class="font-semibold" style="color:var(--op-primary)">Cadastre-se</button></p>
+    </div>
+  </div>`;
+}
+
+function screenRecovery(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Recuperação de senha','login')}
+    <div class="px-7 pt-4">
+      <p class="text-black/45 text-[13px] mb-7">Informe seu e-mail de cadastro para recuperar sua senha.</p>
+      <div class="op-input rounded-xl px-4 py-3 mb-8"><label class="text-[10.5px] text-black/40 font-medium">Email</label><p class="text-[13.5px] text-black/70">olivia.rizzo@gmail.com</p></div>
+      <button onclick="goTo('otp')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Enviar o código de recuperação</button>
+    </div>
+  </div>`;
+}
+
+function screenOtp(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Verificação de conta','recovery')}
+    <div class="px-7 pt-4 text-center">
+      <p class="text-black/45 text-[13px] mb-7">Informe o código de 4 dígitos enviado ao seu e-mail de cadastro.</p>
+      <div class="flex justify-center gap-3 mb-3">
+        ${[0,0,0,0].map(()=>'<div class="w-12 h-14 rounded-xl border border-black/10 flex items-center justify-center text-[17px] font-semibold" style="background:#f5f4f0">0</div>').join('')}
+      </div>
+      <p class="text-[12px] text-black/40 mb-8">Expira em <span class="font-semibold" style="color:var(--op-primary)">5:00</span> · <button class="underline">Reenviar código</button></p>
+      <button onclick="goTo('login')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Validar código</button>
+    </div>
+  </div>`;
+}
+
+function screenSignup(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Crie sua conta','login')}
+    <div class="px-7 pt-2">
+      <p class="text-black/45 text-[13px] mb-7">Fique apto a usar piscinas rapidamente.</p>
+      <div class="space-y-3.5 mb-7">
+        <div class="op-input rounded-xl px-4 py-3"><label class="text-[10.5px] text-black/40 font-medium">Nome completo</label><p class="text-[13.5px] text-black/35">Seu nome completo</p></div>
+        <div class="op-input rounded-xl px-4 py-3"><label class="text-[10.5px] text-black/40 font-medium">Email</label><p class="text-[13.5px] text-black/35">Digite seu e-mail</p></div>
+      </div>
+      <button onclick="goTo('home')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold mb-3">Cadastrar</button>
+      <button class="w-full py-3.5 rounded-xl text-[14px] font-semibold border border-black/10 flex items-center justify-center gap-2">
+        <i data-lucide="chrome" class="w-4 h-4"></i> Começar com Google</button>
+    </div>
+  </div>`;
+}
+
+function laudoCard({name, sub, status}){
+  const map = {
+    apto:{bg:'#e5f5ee',fg:'#1f7a52',icon:'check-circle-2',label:'Apto'},
+    pendente:{bg:'#fbf1de',fg:'#a3781f',icon:'clock',label:'Pendente'},
+    expirado:{bg:'#eee',fg:'#6b7280',icon:'calendar-x',label:'Expirado'},
+    inconclusivo:{bg:'#fbe9e6',fg:'#a8402c',icon:'help-circle',label:'Inconclusivo'},
+  }[status];
+  return `
+  <div onclick="goTo('laudoView')" class="bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-black/5 mb-3 cursor-pointer hover:shadow-md transition-shadow">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-[13px]" style="background:rgba(18,58,94,0.08); color:var(--op-primary)">${name.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+      <div>
+        <p class="text-[13.5px] font-semibold text-black/80">${name}</p>
+        <p class="text-[11px] text-black/40">${sub}</p>
+      </div>
+    </div>
+    <span class="status-chip" style="background:${map.bg};color:${map.fg}"><i data-lucide="${map.icon}" class="w-3 h-3"></i>${map.label}</span>
+  </div>`;
+}
+
+function screenHome(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    <div class="screen-scroll px-6 pt-2 pb-6">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <p class="text-[11px] text-black/40">Titular</p>
+          <p class="font-display font-700 text-[17px]">Olivia Rizzo</p>
+        </div>
+        <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-[13px]" style="background:rgba(18,58,94,0.08); color:var(--op-primary)">OR</div>
+      </div>
+      <p class="text-[12px] font-semibold text-black/45 mb-3">Meus exames médicos</p>
+      ${laudoCard({name:'Olivia Rizzo', sub:'Val. até 10/05/2026 · #102345', status:'apto'})}
+      ${laudoCard({name:'Lucas Rizzo', sub:'Aprov. em 10/11/2025 · #102345', status:'pendente'})}
+      ${laudoCard({name:'Lucas Rizzo', sub:'Exp. em 10/11/2025 · #102345', status:'expirado'})}
+      <div class="rounded-2xl p-4 mt-2 flex items-center justify-between text-white" style="background:linear-gradient(120deg,#123A5E,#0a2036)">
+        <div>
+          <p class="font-display font-700 text-[13.5px]">Indique e ganhe</p>
+          <p class="text-white/55 text-[11px]">Convide alguém para o próximo exame gratuito</p>
+        </div>
+        <i data-lucide="gift" class="w-6 h-6 text-[#49c9c1]"></i>
+      </div>
+    </div>
+    <button onclick="goTo('newExamProfile')" class="absolute right-6 bottom-[92px] w-14 h-14 rounded-full btn-primary shadow-lg flex items-center justify-center">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+    ${bottomNav('home')}
+  </div>`;
+}
+
+function screenLaudos(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Meus laudos')}
+    <div class="px-6 pb-3 flex gap-2 overflow-x-auto">
+      ${['Todos','Apto','Pendente','Expirado','Inconclusivo'].map((t,i)=>`<span class="shrink-0 text-[11.5px] font-semibold px-3 py-1.5 rounded-full ${i===0?'text-white':'text-black/45 bg-black/5'}" style="${i===0?'background:var(--op-primary)':''}">${t}</span>`).join('')}
+    </div>
+    <div class="screen-scroll px-6 pt-3">
+      ${laudoCard({name:'Olivia Rizzo', sub:'Val. até 10/05/2026 · #102345', status:'apto'})}
+      ${laudoCard({name:'Lucas Rizzo', sub:'Aprov. em 10/11/2025 · #102345', status:'pendente'})}
+      ${laudoCard({name:'Lucas Rizzo', sub:'Exp. em 10/11/2025 · #102345', status:'expirado'})}
+      ${laudoCard({name:'Olivia Rizzo', sub:'Conc. em 10/03/2025 · #102345', status:'inconclusivo'})}
+    </div>
+    ${bottomNav('laudos')}
+  </div>`;
+}
+
+function screenAjuda(){
+  const faqs = ['Como funciona o exame por foto?','Quanto tempo leva para sair o laudo?','E se meu laudo for reprovado?','Como cadastro um dependente?'];
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Ajuda')}
+    <div class="screen-scroll px-6 pt-2 space-y-2.5">
+      ${faqs.map(f=>`
+        <div class="bg-white rounded-xl border border-black/5 px-4 py-3.5 flex items-center justify-between">
+          <p class="text-[13px] text-black/70">${f}</p>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-black/30"></i>
+        </div>`).join('')}
+      <button class="w-full py-3.5 rounded-xl text-[13.5px] font-semibold border mt-4 flex items-center justify-center gap-2" style="border-color:var(--op-primary); color:var(--op-primary)">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> Falar com o suporte</button>
+    </div>
+    ${bottomNav('ajuda')}
+  </div>`;
+}
+
+function screenPerfil(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    <div class="screen-scroll px-6 pt-6">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-14 h-14 rounded-full flex items-center justify-center font-semibold text-[16px]" style="background:rgba(18,58,94,0.08); color:var(--op-primary)">OR</div>
+        <div><p class="font-display font-700 text-[16px]">Olivia Rizzo</p><p class="text-[12px] text-black/40">Titular</p></div>
+      </div>
+      ${[
+        {icon:'user',label:'Conta'},
+        {icon:'file-text',label:'Laudos'},
+        {icon:'credit-card',label:'Pagamentos'},
+        {icon:'bell',label:'Notificações'},
+        {icon:'shield',label:'Termos de uso e LGPD'},
+        {icon:'life-buoy',label:'Ajuda'},
+      ].map(it=>`
+        <div class="flex items-center justify-between py-3.5 border-b border-black/5">
+          <div class="flex items-center gap-3 text-black/70 text-[13.5px]"><i data-lucide="${it.icon}" class="w-4 h-4 text-black/40"></i>${it.label}</div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-black/25"></i>
+        </div>`).join('')}
+      <button class="text-[13px] font-semibold text-[#d1614f] mt-5">Sair</button>
+    </div>
+    ${bottomNav('perfil')}
+  </div>`;
+}
+
+function screenNewExamProfile(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Novo exame','home')}
+    <div class="px-6 pt-2">
+      <p class="text-black/45 text-[13px] mb-6">Selecione o perfil da pessoa (você ou seu dependente) para quem o laudo será emitido. O exame é individual.</p>
+      <div onclick="goTo('capturePrep')" class="bg-white rounded-2xl p-4 flex items-center justify-between border-2 mb-3 cursor-pointer" style="border-color:var(--op-primary)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-[13px]" style="background:rgba(18,58,94,0.08); color:var(--op-primary)">OR</div>
+          <div><p class="text-[13.5px] font-semibold">Olivia Rizzo <span class="font-normal text-black/40">· Titular</span></p><p class="text-[11px] text-black/40">Último laudo: 10/11/2025</p></div>
+        </div>
+        <span class="status-chip" style="background:#e5f5ee;color:#1f7a52">Apto</span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex items-center justify-between border border-black/5 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-[13px] bg-black/5 text-black/40">LR</div>
+          <div><p class="text-[13.5px] font-semibold">Lucas Rizzo <span class="font-normal text-black/40">· Dependente</span></p><p class="text-[11px] text-black/40">Último laudo: 10/06/2025</p></div>
+        </div>
+      </div>
+      <button class="w-full py-3.5 rounded-xl text-[13.5px] font-semibold border border-dashed border-black/15 text-black/45 flex items-center justify-center gap-2 mb-8">
+        <i data-lucide="user-plus" class="w-4 h-4"></i> Novo dependente</button>
+    </div>
+    <div class="mt-auto px-6 pb-6">
+      <button onclick="goTo('capturePrep')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Continuar para captura</button>
+    </div>
+  </div>`;
+}
+
+function screenCapturePrep(){
+  const rules = [
+    {icon:'users', t:'Peça ajuda para fotografar', d:'Não tire as fotos sozinho(a). Peça para outra pessoa fazer as suas fotos.'},
+    {icon:'sun', t:'Use boa iluminação', d:'Prefira a luz natural (perto de uma janela). Evite o flash em fotos de perto.'},
+    {icon:'square', t:'Use um fundo liso', d:'Fique em frente a uma parede de cor lisa (branca ou escura).'},
+    {icon:'shirt', t:'Use roupa de banho', d:'Facilita a visualização da pele e garante que todas as áreas fiquem acessíveis.'},
+  ];
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Novo exame','newExamProfile')}
+    <div class="screen-scroll px-6 pt-2">
+      <p class="font-display font-700 text-[17px] mb-1">Prepare-se para as fotos</p>
+      <p class="text-black/45 text-[13px] mb-5">Siga estas 4 regras de ouro para garantir um laudo médico preciso.</p>
+      <div class="space-y-3 mb-4">
+        ${rules.map(r=>`
+          <div class="flex gap-3 bg-white rounded-xl border border-black/5 p-3.5">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:rgba(18,58,94,0.08)"><i data-lucide="${r.icon}" class="w-4 h-4" style="color:var(--op-primary)"></i></div>
+            <div><p class="text-[13px] font-semibold">${r.t}</p><p class="text-[11.5px] text-black/45 leading-snug">${r.d}</p></div>
+          </div>`).join('')}
+      </div>
+      <p class="text-[11.5px] text-black/40 leading-relaxed mb-6"><span class="font-semibold text-black/55">Casos especiais:</span> bebês e PCDs podem enviar fotos fora do protocolo definido, desde que mostrem bem a área necessária para o laudo.</p>
+    </div>
+    <div class="px-6 pb-6"><button onclick="goTo('captureStep')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Começar</button></div>
+  </div>`;
+}
+
+function screenCaptureStep(){
+  return `
+  <div class="h-full flex flex-col text-white" style="background:#12161c">
+    ${statusBar(true)}
+    <div class="px-6 pt-1 pb-3">
+      <p class="font-display font-700 text-[15px]">Lateral direita</p>
+      <p class="text-white/45 text-[11.5px] mb-2">Etapa 3 de 10: Lateral direita</p>
+      <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:30%;background:var(--op-aqua)"></div></div>
+    </div>
+    <div class="flex-1 relative flex items-center justify-center">
+      <svg width="140" height="280" viewBox="0 0 140 280" class="silhouette-guide">
+        <ellipse cx="70" cy="30" rx="20" ry="24"/>
+        <path d="M40 60 Q70 50 100 60 L108 170 Q70 190 32 170 Z"/>
+        <line x1="32" y1="100" x2="8" y2="180"/>
+        <line x1="108" y1="100" x2="132" y2="180"/>
+        <line x1="45" y1="188" x2="40" y2="270"/>
+        <line x1="95" y1="188" x2="100" y2="270"/>
+      </svg>
+      <div class="absolute top-4 right-4 flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full text-[10.5px] font-medium text-[#49c9c1]">
+        <i data-lucide="sparkles" class="w-3 h-3"></i> IA verificando enquadramento
+      </div>
+    </div>
+    <p class="text-center text-white/55 text-[12.5px] px-8 pb-5">Peça para a pessoa virar o lado direito para a câmera, mantendo os braços relaxados e encaixando o corpo na silhueta do visor.</p>
+    <div class="px-6 pb-9 flex items-center gap-3">
+      <button onclick="goTo('capturePrep')" class="px-5 py-3.5 rounded-xl text-[13.5px] font-semibold bg-white/10">Voltar</button>
+      <button onclick="goTo('analyzing')" class="flex-1 btn-primary py-3.5 rounded-xl text-[13.5px] font-semibold">Próximo</button>
+    </div>
+  </div>`;
+}
+
+function screenAnalyzing(){
+  return `
+  <div class="h-full flex flex-col items-center justify-center text-center px-9" style="background:#12161c" class="text-white">
+    ${statusBar(true)}
+    <div class="flex-1 flex flex-col items-center justify-center text-white">
+      <div class="relative w-24 h-24 mb-8">
+        <svg class="w-24 h-24 -rotate-90"><circle cx="48" cy="48" r="40" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none"/><circle cx="48" cy="48" r="40" stroke="#49c9c1" stroke-width="6" fill="none" stroke-dasharray="251" stroke-dashoffset="150" stroke-linecap="round"/></svg>
+        <div class="absolute inset-0 flex items-center justify-center font-display font-700 text-[15px]">40%</div>
+      </div>
+      <p class="font-display font-700 text-[17px] mb-2">Processando seu exame...</p>
+      <p class="text-white/50 text-[13px] leading-relaxed">Estamos verificando o foco, a iluminação e o enquadramento para que o médico possa fazer uma análise precisa.</p>
+      <button onclick="goTo('submitted')" class="mt-9 text-[12.5px] text-[#49c9c1] font-medium">Simular conclusão →</button>
+    </div>
+  </div>`;
+}
+
+function screenSubmitted(){
+  return `
+  <div class="h-full flex flex-col items-center justify-center text-center px-9">
+    ${statusBar(false)}
+    <div class="flex-1 flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-7" style="background:#e5f5ee"><i data-lucide="check" class="w-7 h-7" style="color:#1f7a52"></i></div>
+      <p class="font-display font-700 text-[19px] mb-2">Tudo certo! Exame enviado.</p>
+      <p class="text-black/45 text-[13px] leading-relaxed mb-9">Suas fotos e questionário já estão com nossa equipe médica. Você receberá uma notificação com o resultado em até 5 minutos.</p>
+      <button onclick="goTo('approved')" class="text-[12.5px] font-medium" style="color:var(--op-primary)">Simular aprovação →</button>
+    </div>
+    <div class="px-6 pb-6 w-full"><button onclick="goTo('home')" class="w-full py-3.5 rounded-xl text-[13.5px] font-semibold border border-black/10">Voltar à home</button></div>
+  </div>`;
+}
+
+function screenApproved(){
+  return `
+  <div class="h-full flex flex-col items-center justify-center text-center px-9">
+    ${statusBar(false)}
+    <div class="flex-1 flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-7" style="background:rgba(18,58,94,0.08)"><i data-lucide="file-check-2" class="w-7 h-7" style="color:var(--op-primary)"></i></div>
+      <p class="font-display font-700 text-[19px] mb-2">Seu laudo foi aprovado</p>
+      <p class="text-black/45 text-[13px] leading-relaxed">Seu atestado digital está pronto. Efetue o pagamento de <span class="font-semibold text-black/70">R$ 30,00</span> para liberar o laudo, válido por 6 meses.</p>
+    </div>
+    <div class="px-6 pb-6 w-full space-y-2.5">
+      <button onclick="goTo('payment')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Pagar e obter laudo</button>
+      <button onclick="goTo('home')" class="w-full py-3 text-[13px] font-medium text-black/40">Agora não</button>
+    </div>
+  </div>`;
+}
+
+function screenPayment(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Pagamento','approved')}
+    <div class="screen-scroll px-6 pt-2">
+      <p class="text-[12px] font-semibold text-black/45 mb-3">Meio de pagamento</p>
+      <div class="bg-white rounded-2xl p-4 flex items-center justify-between border-2 mb-6" style="border-color:var(--op-primary)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(18,58,94,0.08)"><i data-lucide="qr-code" class="w-4.5 h-4.5" style="color:var(--op-primary)"></i></div>
+          <div><p class="text-[13.5px] font-semibold">Pix</p><p class="text-[11px] text-black/40">Aprovação imediata</p></div>
+        </div>
+        <i data-lucide="check-circle-2" class="w-5 h-5" style="color:var(--op-primary)"></i>
+      </div>
+      <p class="text-[12px] font-semibold text-black/45 mb-3">Seu pedido</p>
+      <div class="bg-white rounded-2xl border border-black/5 p-4 text-[13px] space-y-2.5 mb-6">
+        <div class="flex justify-between text-black/60"><span>Atestado Olivia</span><span>R$ 30,00</span></div>
+        <div class="flex justify-between text-black/60"><span>Atestado Dependente</span><span>R$ 30,00</span></div>
+        <div class="flex justify-between text-black/60"><span>Desconto Dependente</span><span>− R$ 15,00</span></div>
+        <div class="flex justify-between font-semibold pt-2.5 border-t border-black/5"><span>Total</span><span>R$ 45,00</span></div>
+      </div>
+    </div>
+    <div class="px-6 pb-6"><button onclick="goTo('pixWaiting')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Pagar e acessar meu laudo</button></div>
+  </div>`;
+}
+
+function screenPixWaiting(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Pagamento','payment')}
+    <div class="flex-1 flex flex-col items-center px-7 pt-2 text-center">
+      <p class="font-display font-700 text-[16px] mb-1.5">Aguardando pagamento</p>
+      <p class="text-black/45 text-[12.5px] mb-5">Copie o código abaixo e utilize o Pix Copia e Cola no app do seu banco.</p>
+      <div class="w-40 h-40 rounded-2xl bg-black/5 border border-black/5 flex items-center justify-center mb-5">
+        <i data-lucide="qr-code" class="w-20 h-20 text-black/25"></i>
+      </div>
+      <div class="op-input rounded-xl px-4 py-3 w-full mb-3 flex items-center justify-between">
+        <p class="font-mono text-[11px] text-black/50 truncate">0002010102122469000158br.gmai</p>
+        <i data-lucide="copy" class="w-4 h-4 text-black/35 shrink-0 ml-2"></i>
+      </div>
+      <p class="text-[12px] text-black/40 mb-6">Expira em <span class="font-semibold" style="color:var(--op-danger)">5:52</span></p>
+      <button onclick="goTo('paymentConfirmed')" class="text-[12.5px] font-medium" style="color:var(--op-primary)">Simular confirmação →</button>
+    </div>
+  </div>`;
+}
+
+function screenPaymentConfirmed(){
+  return `
+  <div class="h-full flex flex-col items-center justify-center text-center px-9">
+    ${statusBar(false)}
+    <div class="flex-1 flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-7" style="background:#e5f5ee"><i data-lucide="party-popper" class="w-7 h-7" style="color:#1f7a52"></i></div>
+      <p class="font-display font-700 text-[19px] mb-2">Pagamento confirmado!</p>
+      <p class="text-black/45 text-[13px] leading-relaxed">Recebemos seu Pix de R$ 30,00. O laudo de Olivia está oficialmente liberado, Apto e válido pelos próximos 6 meses.</p>
+    </div>
+    <div class="px-6 pb-6 w-full"><button onclick="goTo('laudoView')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">Ver meu laudo</button></div>
+  </div>`;
+}
+
+function screenLaudoView(){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    ${headerBar('Laudo #102345','home')}
+    <div class="screen-scroll px-6 pt-1">
+      <div class="bg-white rounded-2xl border border-black/5 p-5 mb-4">
+        <div class="flex items-center justify-between mb-4">
+          <p class="font-display font-700 text-[14px]">Laudo Dermatológico</p>
+          <span class="status-chip" style="background:#e5f5ee;color:#1f7a52">Apto</span>
+        </div>
+        <div class="space-y-1.5 text-[12px] text-black/55 font-mono mb-4">
+          <p>Nome: Olivia Rizzo</p>
+          <p>Local: São Paulo, SP</p>
+          <p>Data: 12/11/2025 · Válido até: 12/05/2026</p>
+        </div>
+        <div class="border-t border-black/5 pt-4">
+          <p class="text-[12px] font-semibold text-black/60 mb-1.5">Avaliação clínica visual</p>
+          <p class="text-[12px] text-black/45 leading-relaxed">Não foram observadas lesões aparentes de natureza infecciosa, parasitária ou fúngica nas regiões examinadas.</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-black/5 p-5 mb-6">
+        <p class="text-[12px] font-semibold text-black/60 mb-1.5">Médico responsável</p>
+        <p class="text-[13px] text-black/70">Rogério Bertrand Farias</p>
+        <p class="text-[11px] text-black/40 font-mono">CRM 165498495213</p>
+      </div>
+    </div>
+    <div class="px-6 pb-6"><button class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Enviar PDF</button></div>
+  </div>`;
+}
+
+/* ---- error / exception states ---- */
+function errorScreen({title, body, icon, color, primaryLabel, primaryTo, secondaryLabel, secondaryTo}){
+  return `
+  <div class="h-full flex flex-col">
+    ${statusBar(false)}
+    <div class="flex-1 flex flex-col items-center justify-center text-center px-9">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-7" style="background:${color}1a"><i data-lucide="${icon}" class="w-7 h-7" style="color:${color}"></i></div>
+      <p class="font-display font-700 text-[18px] mb-2">${title}</p>
+      <p class="text-black/45 text-[13px] leading-relaxed">${body}</p>
+    </div>
+    <div class="px-6 pb-6 w-full space-y-2.5">
+      <button onclick="goTo('${primaryTo}')" class="btn-primary w-full py-3.5 rounded-xl text-[14px] font-semibold">${primaryLabel}</button>
+      ${secondaryLabel?`<button onclick="goTo('${secondaryTo}')" class="w-full py-3 text-[13px] font-medium text-black/40">${secondaryLabel}</button>`:''}
+    </div>
+  </div>`;
+}
+
+function screenErrCapture(){
+  return errorScreen({
+    title:'Vamos ajustar algumas fotos',
+    body:'Nossa análise automática notou que a foto da Etapa 2 (Costas) está um pouco escura ou fora de foco. Você não precisa refazer o exame todo — só essa etapa.',
+    icon:'image-off', color:'#D9A441',
+    primaryLabel:'Corrigir fotos', primaryTo:'captureStep',
+    secondaryLabel:'Fazer exame outra hora', secondaryTo:'home',
+  });
+}
+function screenErrInconclusive(){
+  return errorScreen({
+    title:'Análise inconclusiva',
+    body:'O médico responsável analisou suas fotos, mas não foi possível concluir um diagnóstico seguro à distância. Pela política de Risco Zero, você não foi cobrado(a) por esta análise. Recomendamos procurar um(a) dermatologista presencialmente.',
+    icon:'help-circle', color:'#D1614F',
+    primaryLabel:'Entendi', primaryTo:'home',
+  });
+}
+function screenErrPix(){
+  return errorScreen({
+    title:'Pagamento não confirmado',
+    body:'Não conseguimos identificar o pagamento via Pix. Isso pode acontecer se o código expirou (válido por 5 minutos) ou houve instabilidade no seu banco. Seu laudo continua Apto e aguardando.',
+    icon:'clock-alert', color:'#D9A441',
+    primaryLabel:'Tentar novamente', primaryTo:'payment',
+    secondaryLabel:'Voltar à home', secondaryTo:'home',
+  });
+}
+
+/* ---- registry ---- */
+const screens = {
+  onboarding1:()=>screenOnboarding('onboarding1'),
+  onboarding2:()=>screenOnboarding('onboarding2'),
+  onboarding3:()=>screenOnboarding('onboarding3'),
+  login:screenLogin, recovery:screenRecovery, otp:screenOtp, signup:screenSignup,
+  home:screenHome, laudos:screenLaudos, ajuda:screenAjuda, perfil:screenPerfil,
+  newExamProfile:screenNewExamProfile, capturePrep:screenCapturePrep, captureStep:screenCaptureStep,
+  analyzing:screenAnalyzing, submitted:screenSubmitted, approved:screenApproved,
+  payment:screenPayment, pixWaiting:screenPixWaiting, paymentConfirmed:screenPaymentConfirmed,
+  laudoView:screenLaudoView,
+  errCapture:screenErrCapture, errInconclusive:screenErrInconclusive, errPix:screenErrPix,
+};
+
+function goTo(id){
+  const el = document.getElementById('phone-screen');
+  const html = screens[id] ? screens[id]() : screenHome();
+  el.innerHTML = `<div class="h-full screen-fade">${html}</div>`;
+  lucide.createIcons();
+}
+goTo('onboarding1');
+</script>
+</body>
+</html>
